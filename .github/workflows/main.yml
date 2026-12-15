@@ -26,15 +26,28 @@ jobs:
       - name: Prepare www folder & Install Capacitor
         run: |
           if [ ! -f "./www/index.html" ]; then
-            FOUND_INDEX=$(find . -maxdepth 4 -name "index.html" -not -path "*/node_modules/*" -not -path "*/android/*" | head -n 1)
+            FOUND_INDEX=$(find . -maxdepth 4 -path "./www" -prune -o -name "index.html" -not -path "*/node_modules/*" -not -path "*/android/*" -print | head -n 1)
             if [ -n "$FOUND_INDEX" ]; then
               SRC_DIR=$(dirname "$FOUND_INDEX")
-              mkdir -p ./www
-              cp -r "$SRC_DIR"/* ./www/
+              if [ "$SRC_DIR" != "." ] && [ "$SRC_DIR" != "./www" ]; then
+                mkdir -p ./www
+                cp -r "$SRC_DIR"/. ./www/
+              fi
             fi
           fi
+
+          if [ ! -f "./assets/icon.png" ]; then
+            FOUND_ICON=$(find . -maxdepth 4 -path "./android" -prune -o -name "icon-512.png" -o -name "icon.png" -print | head -n 1)
+            if [ -n "$FOUND_ICON" ]; then
+              mkdir -p ./assets
+              cp "$FOUND_ICON" ./assets/icon.png
+            fi
+          fi
+
           npm install
-          npx cap add android
+          if [ ! -d "./android" ]; then
+            npx cap add android
+          fi
           if [ -f "./assets/icon.png" ]; then
             npx @capacitor/assets generate --android || true
           fi
