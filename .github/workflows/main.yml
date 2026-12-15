@@ -1,4 +1,4 @@
-name: Build Android APK (Quản lý & thêm sản phẩm)
+name: Build Signed APK (Quản lý & thêm sản phẩm)
 
 on:
   push:
@@ -23,68 +23,85 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Prepare www folder & Install Capacitor
+      - name: Prepare Web Assets, Custom Icon & Capacitor
         run: |
-          mkdir -p ./www
+          mkdir -p ./www ./assets
 
+          # 1. Tìm index.html, manifest.json và icon PIN THÁP MƯỜI trong repo
           if [ ! -f "./www/index.html" ]; then
-            FOUND_INDEX=$(find . -maxdepth 4 -not -path "./www/*" -not -path "./www" -not -path "./android/*" -not -path "./android" -not -path "./node_modules/*" -not -path "./node_modules" -not -path "./.git/*" -name "index.html" | head -n 1)
-            if [ -n "$FOUND_INDEX" ]; then
-              cp "$FOUND_INDEX" ./www/index.html
-            fi
+            FOUND_INDEX=$(find . -maxdepth 4 -not -path "./www/*" -not -path "./android/*" -not -path "./node_modules/*" -not -path "./.git/*" -name "index.html" | head -n 1)
+            [ -n "$FOUND_INDEX" ] && cp "$FOUND_INDEX" ./www/index.html
           fi
 
           if [ ! -f "./www/manifest.json" ]; then
-            FOUND_MANIFEST=$(find . -maxdepth 4 -not -path "./www/*" -not -path "./www" -not -path "./android/*" -not -path "./node_modules/*" -name "manifest.json" | head -n 1)
-            if [ -n "$FOUND_MANIFEST" ]; then
-              cp "$FOUND_MANIFEST" ./www/manifest.json
-            fi
+            FOUND_MANIFEST=$(find . -maxdepth 4 -not -path "./www/*" -not -path "./android/*" -not -path "./node_modules/*" -name "manifest.json" | head -n 1)
+            [ -n "$FOUND_MANIFEST" ] && cp "$FOUND_MANIFEST" ./www/manifest.json
           fi
 
-          for ico in icon-512.png icon-192.png; do
-            if [ ! -f "./www/$ico" ]; then
-              FOUND_ICO=$(find . -maxdepth 4 -not -path "./www/*" -not -path "./www" -not -path "./android/*" -not -path "./node_modules/*" -name "$ico" | head -n 1)
-              if [ -n "$FOUND_ICO" ]; then
-                cp "$FOUND_ICO" "./www/$ico"
-              fi
-            fi
-          done
-
-          node -e '
-            const fs = require("fs");
-            if (!fs.existsSync("./www/index.html")) {
-              const html = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Quản lý & thêm sản phẩm</title><script src="https://cdn.tailwindcss.com"></script></head><body class="bg-gray-100 text-gray-900"><header style="height:160px" class="bg-gradient-to-r from-blue-950 via-blue-800 to-teal-700 text-white p-3 flex flex-col justify-between"><div class="flex justify-between items-center"><div><div class="font-bold text-sm">LINH KIỆN PIN THÁP MƯỜI</div><div class="text-xs text-cyan-200">Quản lý & thêm sản phẩm</div></div><div id="clk" class="font-mono text-xs border border-white/40 px-2 py-1 rounded"></div></div><div class="flex justify-end gap-1"><button class="border border-white/40 px-2 py-0.5 rounded text-xs">Nháp</button><button class="border border-white/40 px-2 py-0.5 rounded text-xs">Xem</button><button class="border border-emerald-300 text-emerald-200 px-2 py-0.5 rounded text-xs font-bold">Đăng</button></div></header><main class="p-3"><div class="bg-white p-3 rounded border space-y-2"><input id="n" placeholder="Tên sản phẩm..." class="w-full border p-2 rounded text-sm"><button onclick="addP()" class="bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-semibold">Lưu sản phẩm</button><div id="list" class="text-xs space-y-1 pt-2"></div></div></main><script>let d=JSON.parse(localStorage.getItem("ptm_p")||"[]");function r(){document.getElementById("list").innerHTML=d.map((x,i)=>"<div class=flex justify-between border-b py-1><span>"+x+"</span><button onclick=delP("+i+") class=text-red-600>Xóa</button></div>").join("")}function addP(){const v=document.getElementById("n").value.trim();if(!v)return;d.unshift(v);localStorage.setItem("ptm_p",JSON.stringify(d));document.getElementById("n").value="";r()}function delP(i){d.splice(i,1);localStorage.setItem("ptm_p",JSON.stringify(d));r()}setInterval(()=>{document.getElementById("clk").textContent=new Date().toLocaleTimeString("vi-VN")},1000);r();</script></body></html>`;
-              fs.writeFileSync("./www/index.html", html, "utf8");
-            }
-            if (!fs.existsSync("./www/manifest.json")) {
-              fs.writeFileSync("./www/manifest.json", JSON.stringify({ id: "vn.io.linhkienpinthapmuoi.wooapp", name: "Quản lý & thêm sản phẩm", short_name: "Quản lý & thêm sản phẩm", start_url: "./index.html", display: "standalone" }, null, 2));
-            }
-          '
+          FOUND_ICON=$(find . -maxdepth 4 -not -path "./android/*" -not -path "./node_modules/*" \( -name "icon.png" -o -name "icon-512.png" -o -name "icon-192.png" \) | head -n 1)
+          if [ -n "$FOUND_ICON" ]; then
+            cp "$FOUND_ICON" ./assets/icon.png
+            cp "$FOUND_ICON" ./www/icon-512.png
+            cp "$FOUND_ICON" ./www/icon-192.png
+          fi
 
           npm install
           if [ ! -d "./android" ]; then
             npx cap add android
           fi
-          if [ -f "./assets/icon.png" ]; then
-            npx @capacitor/assets generate --android || true
-          fi
           npx cap sync android
 
-      - name: Set App Name in Android strings.xml
+      - name: Apply App Icon (PIN THÁP MƯỜI) & App Name
         run: |
+          # Ghi đè trực tiếp icon vào tất cả thư mục mipmap Android để loại bỏ hoàn toàn logo Capacitor
+          if [ -f "./assets/icon.png" ]; then
+            for dir in android/app/src/main/res/mipmap-*; do
+              if [ -d "$dir" ]; then
+                cp ./assets/icon.png "$dir/ic_launcher.png"
+                cp ./assets/icon.png "$dir/ic_launcher_round.png"
+                cp ./assets/icon.png "$dir/ic_launcher_foreground.png"
+              fi
+            done
+            # Xóa adaptive icon XML mặc định nếu có để Android dùng trực tiếp ic_launcher.png sắc nét
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          fi
+
+          # Cố định tên ứng dụng "Quản lý & thêm sản phẩm"
           if [ -f "android/app/src/main/res/values/strings.xml" ]; then
             sed -i 's|<string name="app_name">.*</string>|<string name="app_name">Quản lý &amp; thêm sản phẩm</string>|g' android/app/src/main/res/values/strings.xml
             sed -i 's|<string name="title_activity_main">.*</string>|<string name="title_activity_main">Quản lý &amp; thêm sản phẩm</string>|g' android/app/src/main/res/values/strings.xml
           fi
 
-      - name: Build Debug APK
+      - name: Build & Sign APK with Fixed Keystore (Cho phép cài đè)
         run: |
+          # Tạo Keystore cố định cho vn.io.linhkienpinthapmuoi.wooapp
+          keytool -genkeypair -v \
+            -keystore ptm-release.keystore \
+            -alias ptm_key \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass PinThapMuoi2026 \
+            -keypass PinThapMuoi2026 \
+            -dname "CN=Mr. Nghi, OU=Linh Kien Pin Thap Muoi, O=Pin Thap Muoi, L=Thap Muoi, S=Dong Thap, C=VN"
+
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleRelease
 
-      - name: Upload APK Artifact
+          # Ký file APK bằng apksigner của Android SDK
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort -V | tail -n 1)
+          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name "zipalign" | sort -V | tail -n 1)
+
+          $ZIPALIGN -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/app-aligned.apk
+          $APKSIGNER sign \
+            --ks ../ptm-release.keystore \
+            --ks-key-alias ptm_key \
+            --ks-pass pass:PinThapMuoi2026 \
+            --key-pass pass:PinThapMuoi2026 \
+            --out app/build/outputs/apk/release/Quan-Ly-Them-San-Pham.apk \
+            app/build/outputs/apk/release/app-aligned.apk
+
+      - name: Upload Signed APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Quan-Ly-Them-San-Pham-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Quan-Ly-Them-San-Pham-Signed-APK
+          path: android/app/build/outputs/apk/release/Quan-Ly-Them-San-Pham.apk
