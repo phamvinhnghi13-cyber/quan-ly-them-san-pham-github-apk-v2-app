@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Quản lý & thêm sản phẩm</title>
+  <meta name="application-name" content="Quản lý & thêm sản phẩm">
+  <meta name="apple-mobile-web-app-title" content="Quản lý & thêm sản phẩm">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#102a56">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.png">
+  <link rel="manifest" href="./manifest.json">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root {
+      --wp-blue: #2271b1;
+      --wp-blue-dark: #135e96;
+      --wp-border: #dcdcde;
+      --wp-bg: #f0f0f1;
+      --header-h: 160px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      background: var(--wp-bg);
+      color: #1d2327;
+      font-size: 13px;
+    }
+    /* Header Banner */
+    #app-header {
+      height: var(--header-h);
+      background-color: #0f2952;
+      background-image:
+        radial-gradient(circle at 15% 25%, rgba(0, 212, 255, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+        linear-gradient(135deg, #0b1f41 0%, #153e75 52%, #0e4f5c 100%);
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      transition: height 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 12px;
+      overflow: hidden;
+    }
+    #app-header.unlocked { position: relative; }
+    .header-circuit-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 20h30l10 10h40M20 90h40l15-15h35M60 10v30l-15 15v55' stroke='%2338bdf8' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='10' cy='20' r='3' fill='%2338bdf8'/%3E%3Ccircle cx='90' cy='30' r='3' fill='%2310b981'/%3E%3Ccircle cx='20' cy='90' r='3' fill='%2338bdf8'/%3E%3C/svg%3E");
+    }
+    .header-glass-btn {
+      background: transparent !important;
+      border: 1px solid rgba(255,255,255,0.45);
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+      backdrop-filter: blur(2px);
+      transition: all 0.15s;
+    }
+    .header-glass-btn:active { transform: scale(0.96); background: rgba(255,255,255,0.16) !important; }
+    .header-shadow-text { text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+
+    /* WordPress / WooCommerce Card & Tabs */
+    .wp-box {
+      background: #fff;
+      border: 1px solid var(--wp-border);
+      border-radius: 4px;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.04);
+    }
+    .wp-box-header {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--wp-border);
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fafafa;
+    }
+    .woo-tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 10px;
+      text-align: left;
+      font-size: 12px;
+      border-bottom: 1px solid #eee;
+      color: #2271b1;
+      background: #fafafa;
+      transition: background 0.15s;
+    }
+    .woo-tab-btn.active {
+      background: #fff;
+      color: #1d2327;
+      font-weight: 600;
+      border-right: 2px solid #2271b1;
+    }
+    .wp-input {
+      width: 100%;
+      border: 1px solid #8c8f94;
+      border-radius: 3px;
+      padding: 6px 8px;
+      font-size: 13px;
+      background: #fff;
+      color: #1d2327;
+    }
+    .wp-input:focus {
+      border-color: #2271b1;
+      outline: none;
+      box-shadow: 0 0 0 1px #2271b1;
+    }
+    .nav-pill.active {
+      background: #2271b1;
+      color: #fff;
+      border-color: #2271b1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header id="app-header">
+    <div class="header-circuit-overlay" id="header-circuit-layer"></div>
+    <!-- Row 1: Brand + Clock + Quick Actions -->
+    <div class="relative z-10 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <img src="./icon-512.png" alt="Pin Tháp Mười" class="w-9 h-9 rounded-lg border border-white/40 shadow object-cover shrink-0">
+        <div class="min-w-0 header-shadow-text">
+          <div class="font-bold text-sm leading-tight truncate">LINH KIỆN PIN THÁP MƯỜI</div>
+          <div class="text-[11px] text-cyan-200 truncate">Quản lý & thêm sản phẩm WooCommerce</div>
+        </div>
+      </div>
+
+      <!-- Clock (Time on top, Date below) -->
+      <div class="header-glass-btn px-2.5 py-1 rounded text-right shrink-0">
+        <div id="clock-time" class="font-mono font-bold text-xs leading-tight">00:00:00</div>
+        <div id="clock-date" class="text-[10px] text-cyan-100 leading-tight">15/12/2026</div>
+      </div>
+    </div>
+
+    <!-- Row 2: Compact WordPress Action Buttons (Nháp, Xem, Đăng) -->
+    <div class="relative z-10 flex items-center justify-between gap-1.5 mt-auto pt-1">
+      <div class="flex items-center gap-1">
+        <button onclick="switchView('editor'); resetForm();" class="header-glass-btn px-2 py-1 rounded text-[11px] font-medium">
+          <i class="fa-solid fa-plus"></i> Mới
+        </button>
+        <button onclick="switchView('products')" class="header-glass-btn px-2 py-1 rounded text-[11px] font-medium">
+          <i class="fa-solid fa-boxes-stacked"></i> Kho SP (<span id="hdr-prod-count">0</span>)
+        </button>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="saveProduct('draft')" class="header-glass-btn px-2 py-1 rounded text-[10.5px]">Nháp</button>
+        <button onclick="previewProduct()" class="header-glass-btn px-2 py-1 rounded text-[10.5px]">Xem</button>
+        <button onclick="saveProduct('publish')" class="header-glass-btn px-2.5 py-1 rounded text-[10.5px] font-bold border-emerald-300 text-emerald-200">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Đăng
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN NAVIGATION BAR -->
+  <nav class="bg-white border-b border-gray-300 px-2 py-1.5 flex items-center gap-1.5 overflow-x-auto sticky top-0 z-40">
+    <button id="tab-btn-editor" onclick="switchView('editor')" class="nav-pill active px-2.5 py-1 rounded border border-gray-300 text-xs font-medium whitespace-nowrap">
+      <i class="fa-solid fa-pen-to-square mr-1"></i>Soạn sản phẩm
+    </button>
+    <button id="tab-btn-products" onclick="switchView('products')" class="nav-pill px-2.5 py-1 rounded border border-gray-300 text-xs font-medium whitespace-nowrap">
+      <i class="fa-solid fa-list mr-1"></i>Danh sách SP
+    </button>
+    <button id="tab-btn-categories" onclick="switchView('categories')" class="nav-pill px-2.5 py-1 rounded border border-gray-300 text-xs font-medium whitespace-nowrap">
+      <i class="fa-solid fa-folder-tree mr-1"></i>Danh mục
+    </button>
+    <button id="tab-btn-settings" onclick="switchView('settings')" class="nav-pill px-2.5 py-1 rounded border border-gray-300 text-xs font-medium whitespace-nowrap">
+      <i class="fa-solid fa-gear mr-1"></i>Cài đặt & APK
+    </button>
+  </nav>
+
+  <!-- VIEW 1: PRODUCT EDITOR (GUTENBERG / WOOCOMMERCE STYLE) -->
+  <main id="view-editor" class="max-w-6xl mx-auto p-2.5 space-y-3">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <!-- Left 2 Columns: Title, Description, Product Data 7 Tabs -->
+      <div class="lg:col-span-2 space-y-3">
+        <!-- Product Title & Permalink -->
+        <div class="wp-box p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="font-semibold text-xs text-gray-600 uppercase">Tên sản phẩm</label>
+            <span id="editing-badge" class="text-[11px] px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">Thêm sản phẩm mới</span>
+          </div>
+          <input id="prod-name" type="text" oninput="autoGenerateSkuAndSlug()" placeholder="VD: Mạch bảo vệ Pin Lithium 4S 12V 100A BMS..." class="wp-input text-base font-semibold">
+          <div class="text-[11px] text-gray-500 flex flex-wrap items-center gap-1">
+            <span>Đường dẫn tĩnh:</span>
+            <span class="text-blue-700 underline" id="prod-slug-preview">https://linhkienpinthapmuoi.io.vn/san-pham/san-pham-moi/</span>
+          </div>
+        </div>
+
+        <!-- Product Description -->
+        <div class="wp-box">
+          <div class="wp-box-header">
+            <span>Mô tả chi tiết sản phẩm</span>
+            <div class="flex gap-1">
+              <button type="button" onclick="insertSpecTemplate()" class="px-2 py-0.5 text-[11px] border border-gray-300 rounded bg-white hover:bg-gray-50">+ Bảng thông số pin</button>
+            </div>
+          </div>
+          <div class="p-2.5">
+            <textarea id="prod-desc" rows="5" class="wp-input font-normal" placeholder="Nhập thông số kỹ thuật, điện áp danh định, dòng xả liên tục, kích thước mạch..."></textarea>
+          </div>
+        </div>
+
+        <!-- WooCommerce Product Data (7 Tabs) -->
+        <div class="wp-box">
+          <div class="wp-box-header flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span>Dữ liệu sản phẩm —</span>
+              <select id="prod-type" class="border border-gray-300 rounded px-2 py-0.5 text-xs bg-white">
+                <option value="simple">Sản phẩm đơn giản</option>
+                <option value="variable">Sản phẩm có biến thể</option>
+                <option value="grouped">Sản phẩm nhóm</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-1 text-xs font-normal">
+              <input type="checkbox" id="prod-virtual"> Ảo
+            </label>
+          </div>
+
+          <div class="grid grid-cols-12">
+            <!-- Left Vertical Tabs (7 Tabs) -->
+            <div class="col-span-4 sm:col-span-3 border-r border-gray-200 bg-gray-50">
+              <button type="button" onclick="switchWooTab('general')" id="wtab-general" class="woo-tab-btn active">
+                <i class="fa-solid fa-wrench w-3.5"></i><span>Cài đặt chung</span>
+              </button>
+              <button type="button" onclick="switchWooTab('inventory')" id="wtab-inventory" class="woo-tab-btn">
+                <i class="fa-solid fa-warehouse w-3.5"></i><span>Kiểm kê kho</span>
+              </button>
+              <button type="button" onclick="switchWooTab('shipping')" id="wtab-shipping" class="woo-tab-btn">
+                <i class="fa-solid fa-truck-fast w-3.5"></i><span>Vận chuyển</span>
+              </button>
+              <button type="button" onclick="switchWooTab('linked')" id="wtab-linked" class="woo-tab-btn">
+                <i class="fa-solid fa-link w-3.5"></i><span>SP liên kết</span>
+              </button>
+              <button type="button" onclick="switchWooTab('attributes')" id="wtab-attributes" class="woo-tab-btn">
+                <i class="fa-solid fa-tags w-3.5"></i><span>Thuộc tính</span>
+              </button>
+              <button type="button" onclick="switchWooTab('advanced')" id="wtab-advanced" class="woo-tab-btn">
+                <i class="fa-solid fa-sliders w-3.5"></i><span>Nâng cao</span>
+              </button>
+              <button type="button" onclick="switchWooTab('customtabs')" id="wtab-customtabs" class="woo-tab-btn">
+                <i class="fa-solid fa-microchip w-3.5"></i><span>Thông số KT</span>
+              </button>
+            </div>
+
+            <!-- Right Tab Content -->
+            <div class="col-span-8 sm:col-span-9 p-3 space-y-3 text-xs">
+              <!-- Tab 1: General -->
+              <div id="wpane-general" class="space-y-2.5">
+                <div>
+                  <label class="block font-medium mb-1">Giá bán thường (₫)</label>
+                  <input id="prod-regular-price" type="number" placeholder="VD: 150000" class="wp-input">
+                </div>
+                <div>
+                  <label class="block font-medium mb-1">Giá khuyến mãi (₫)</label>
+                  <input id="prod-sale-price" type="number" placeholder="VD: 135000" class="wp-input">
+                </div>
+                <div>
+                  <label class="block font-medium mb-1">Tình trạng thuế</label>
+                  <select id="prod-tax-status" class="wp-input">
+                    <option value="taxable">Chịu thuế</option>
+                    <option value="shipping">Chỉ vận chuyển</option>
+                    <option value="none">Không chịu thuế</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Tab 2: Inventory -->
+              <div id="wpane-inventory" class="space-y-2.5 hidden">
+                <div>
+                  <label class="block font-medium mb-1">Mã sản phẩm (SKU tự động)</label>
+                  <div class="flex gap-1">
+                    <input id="prod-sku" type="text" placeholder="SP-MBV-1024" class="wp-input font-mono">
+                    <button type="button" onclick="forceGenerateSku()" class="px-2.5 py-1 bg-gray-100 border border-gray-300 rounded hover:bg-gray-200 shrink-0">Tạo mã</button>
+                  </div>
+                </div>
+                <label class="flex items-center gap-2">
+                  <input type="checkbox" id="prod-manage-stock" checked> Quản lý kho hàng ở cấp độ sản phẩm
+                </label>
+                <div>
+                  <label class="block font-medium mb-1">Số lượng tồn kho</label>
+                  <input id="prod-stock-qty" type="number" value="50" class="wp-input">
+                </div>
+                <div>
+                  <label class="block font-medium mb-1">Trạng thái kho</label>
+                  <select id="prod-stock-status" class="wp-input">
+                    <option value="instock">Còn hàng</option>
+                    <option value="outofstock">Hết hàng</option>
+                    <option value="onbackorder">Chờ hàng</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Tab 3: Shipping -->
+              <div id="wpane-shipping" class="space-y-2.5 hidden">
+                <div>
+                  <label class="block font-medium mb-1">Trọng lượng (gram)</label>
+                  <input id="prod-weight" type="number" placeholder="VD: 250" class="wp-input">
+                </div>
+                <div>
+                  <label class="block font-medium mb-1">Kích thước (Dài × Rộng × Cao cm)</label>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <input id="prod-length" type="number" placeholder="Dài" class="wp-input">
+                    <input id="prod-width" type="number" placeholder="Rộng" class="wp-input">
+                    <input id="prod-height" type="number" placeholder="Cao" class="wp-input">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 4: Linked Products -->
+              <div id="wpane-linked" class="space-y-2.5 hidden">
+                <div>
+                  <label class="block font-medium mb-1">Bán thêm (Upsells - SKU cách nhau dấu phẩy)</label>
+                  <input id="prod-upsells" type="text" placeholder="VD: SP-CELL-21700, SP-KEM-015" class="wp-input">
+                </div>
+                <div>
+                  <label class="block font-medium mb-1">Bán chéo (Cross-sells)</label>
+                  <input id="prod-crosssells" type="text" placeholder="VD: SP-SAC-12V, SP-VO-PIN" class="wp-input">
+                </div>
+              </div>
+
+              <!-- Tab 5: Attributes -->
+              <div id="wpane-attributes" class="space-y-2.5 hidden">
+                <div class="flex gap-1">
+                  <input id="attr-name-input" type="text" placeholder="Tên thuộc tính (VD: Điện áp)" class="wp-input">
+                  <input id="attr-val-input" type="text" placeholder="Giá trị (VD: 12V | 24V)" class="wp-input">
+                  <button type="button" onclick="addAttributeItem()" class="px-2.5 py-1 bg-blue-600 text-white rounded shrink-0">Thêm</button>
+                </div>
+                <div id="attributes-list" class="space-y-1.5"></div>
+              </div>
+
+              <!-- Tab 6: Advanced -->
+              <div id="wpane-advanced" class="space-y-2.5 hidden">
+                <div>
+                  <label class="block font-medium mb-1">Ghi chú mua hàng / Bảo hành</label>
+                  <textarea id="prod-purchase-note" rows="2" class="wp-input" placeholder="VD: Bảo hành 6 tháng đổi mới - Linh Kiện Pin Tháp Mười (0937915712)"></textarea>
+                </div>
+                <label class="flex items-center gap-2">
+                  <input type="checkbox" id="prod-reviews-allowed" checked> Cho phép đánh giá sản phẩm
+                </label>
+              </div>
+
+              <!-- Tab 7: Custom Technical Specs -->
+              <div id="wpane-customtabs" class="space-y-2 hidden">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" onclick="quickFillTech('BMS')" class="px-2 py-1 border rounded bg-blue-50 text-blue-700 font-medium">+ Mẫu Mạch BMS</button>
+                  <button type="button" onclick="quickFillTech('CELL')" class="px-2 py-1 border rounded bg-emerald-50 text-emerald-700 font-medium">+ Mẫu Cell Pin</button>
+                </div>
+                <textarea id="prod-tech-specs" rows="4" class="wp-input font-mono text-[11px]" placeholder="Điện áp sạc đầy: 14.6V&#10;Dòng xả liên tục: 100A&#10;Cân bằng cell: Có"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Short Description -->
+        <div class="wp-box">
+          <div class="wp-box-header"><span>Mô tả ngắn của sản phẩm</span></div>
+          <div class="p-2.5">
+            <textarea id="prod-short-desc" rows="2" class="wp-input" placeholder="Tóm tắt nổi bật hiển thị cạnh giá bán..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Sidebar (Publish, Category, Product Image) -->
+      <div class="space-y-3">
+        <!-- Publish Box -->
+        <div class="wp-box">
+          <div class="wp-box-header"><span>Đăng sản phẩm</span></div>
+          <div class="p-3 space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-gray-600"><i class="fa-solid fa-key mr-1"></i>Trạng thái:</span>
+              <strong id="prod-status-label">Bản nháp / Mới</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600"><i class="fa-solid fa-eye mr-1"></i>Hiển thị:</span>
+              <strong>Công khai</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600"><i class="fa-solid fa-rotate mr-1"></i>Đồng bộ API:</span>
+              <span id="api-sync-badge" class="text-amber-600 font-medium">Lưu nội bộ</span>
+            </div>
+            <div class="pt-2 border-t flex items-center justify-between gap-2">
+              <button type="button" onclick="saveProduct('draft')" class="px-3 py-1.5 border border-gray-300 rounded bg-gray-50 hover:bg-gray-100">Lưu nháp</button>
+              <button type="button" onclick="saveProduct('publish')" class="px-4 py-1.5 bg-[#2271b1] text-white font-semibold rounded hover:bg-[#135e96]">Đăng sản phẩm</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categories Box -->
+        <div class="wp-box">
+          <div class="wp-box-header"><span>Danh mục sản phẩm</span></div>
+          <div class="p-3 space-y-2 text-xs">
+            <div id="editor-categories-list" class="max-h-40 overflow-y-auto space-y-1.5 border p-2 rounded bg-gray-50"></div>
+            <div class="flex gap-1 pt-1">
+              <input id="quick-cat-input" type="text" placeholder="+ Thêm danh mục mới" class="wp-input text-xs">
+              <button type="button" onclick="quickAddCategory()" class="px-2.5 py-1 border border-blue-600 text-blue-600 rounded font-medium shrink-0">Thêm</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Image Box -->
+        <div class="wp-box">
+          <div class="wp-box-header"><span>Ảnh sản phẩm</span></div>
+          <div class="p-3 space-y-2 text-xs">
+            <div id="prod-image-preview-box" class="w-full h-36 border border-dashed border-gray-300 rounded flex items-center justify-center bg-gray-50 overflow-hidden">
+              <span class="text-gray-400">Chưa có ảnh sản phẩm</span>
+            </div>
+            <input id="prod-image-url" type="text" oninput="updateImagePreview(this.value)" placeholder="Dán URL ảnh hoặc chọn từ máy..." class="wp-input">
+            <label class="block text-center px-3 py-1.5 border border-gray-300 rounded bg-gray-50 cursor-pointer hover:bg-gray-100 font-medium">
+              <i class="fa-solid fa-image mr-1"></i>Chọn ảnh từ điện thoại
+              <input type="file" accept="image/*" onchange="handleProductImageFile(event)" class="hidden">
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: PRODUCTS LIST -->
+  <section id="view-products" class="max-w-6xl mx-auto p-2.5 hidden space-y-2.5">
+    <div class="wp-box p-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="font-bold text-sm">Danh sách sản phẩm (<span id="list-prod-count">0</span>)</div>
+      <div class="flex items-center gap-1.5 flex-1 sm:flex-initial">
+        <input id="search-prod-input" type="text" oninput="renderProductsList()" placeholder="Tìm tên hoặc SKU..." class="wp-input text-xs">
+        <button onclick="syncPullFromWoo()" class="px-3 py-1.5 bg-emerald-600 text-white rounded text-xs font-medium shrink-0">
+          <i class="fa-solid fa-cloud-arrow-down mr-1"></i>Kéo từ Web
+        </button>
+      </div>
+    </div>
+    <div id="products-list-container" class="space-y-2"></div>
+  </section>
+
+  <!-- VIEW 3: CATEGORIES -->
+  <section id="view-categories" class="max-w-4xl mx-auto p-2.5 hidden space-y-3">
+    <div class="wp-box p-3 space-y-2">
+      <div class="font-bold text-sm">Quản lý danh mục Linh Kiện Pin</div>
+      <div class="flex gap-2">
+        <input id="new-cat-name" type="text" placeholder="Tên danh mục (VD: Mạch BMS Lithium, Cell Pin 18650...)" class="wp-input">
+        <button onclick="addCategoryFromTab()" class="px-4 py-1.5 bg-[#2271b1] text-white rounded font-medium shrink-0">Thêm</button>
+      </div>
+    </div>
+    <div id="categories-manage-list" class="wp-box divide-y"></div>
+  </section>
+
+  <!-- VIEW 4: SETTINGS, HEADER LOCK/BG, REST API & APK EXPORT -->
+  <section id="view-settings" class="max-w-4xl mx-auto p-2.5 hidden space-y-3">
+    <!-- Card 1: WooCommerce REST API Connection -->
+    <div class="wp-box">
+      <div class="wp-box-header">
+        <span><i class="fa-solid fa-plug text-blue-600 mr-1"></i>Kết nối WooCommerce REST API (Đồng bộ 2 chiều)</span>
+      </div>
+      <div class="p-3 space-y-2.5 text-xs">
+        <div>
+          <label class="block font-medium mb-1">Địa chỉ Website WordPress</label>
+          <input id="cfg-site-url" type="text" value="https://linhkienpinthapmuoi.io.vn" class="wp-input">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block font-medium mb-1">Consumer Key (ck_...)</label>
+            <input id="cfg-ck" type="password" placeholder="ck_xxxxxxxxxxxxxxxx" class="wp-input">
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Consumer Secret (cs_...)</label>
+            <input id="cfg-cs" type="password" placeholder="cs_xxxxxxxxxxxxxxxx" class="wp-input">
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Cổng API ưu tiên</label>
+          <select id="cfg-api-version" class="wp-input">
+            <option value="wc/v3">wc/v3 (Mặc định WooCommerce mới)</option>
+            <option value="wc/v2">wc/v2 (Tương thích WooCommerce 3.3.4)</option>
+            <option value="wc/v1">wc/v1 (Dự phòng)</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button onclick="saveApiSettings()" class="px-3.5 py-1.5 bg-[#2271b1] text-white rounded font-semibold">Lưu cấu hình API</button>
+          <button onclick="testWooConnection()" class="px-3.5 py-1.5 border border-gray-300 rounded bg-gray-50 font-medium">Kiểm tra kết nối</button>
+          <button onclick="syncPullFromWoo()" class="px-3.5 py-1.5 bg-emerald-600 text-white rounded font-medium">Đồng bộ 2 chiều ngay</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Header Customization & Locks -->
+    <div class="wp-box">
+      <div class="wp-box-header">
+        <span><i class="fa-solid fa-lock text-amber-600 mr-1"></i>Giao diện & Khóa thanh tiêu đề</span>
+      </div>
+      <div class="p-3 space-y-3 text-xs">
+        <div class="flex items-center justify-between p-2 bg-gray-50 rounded border">
+          <div>
+            <div class="font-semibold">Khóa cố định thanh tiêu đề trên cùng</div>
+            <div class="text-gray-500 text-[11px]">Giữ thanh tiêu đề luôn hiển thị khi cuộn trang</div>
+          </div>
+          <button id="btn-toggle-header-lock" onclick="toggleHeaderLock()" class="px-3 py-1.5 rounded font-semibold bg-amber-600 text-white">
+            <i class="fa-solid fa-lock mr-1"></i>Đang khóa
+          </button>
+        </div>
+
+        <div>
+          <div class="flex justify-between mb-1">
+            <span class="font-semibold">Chiều cao thanh tiêu đề: <span id="header-height-val" class="text-blue-700">160px</span></span>
+            <div class="space-x-1">
+              <button onclick="setHeaderHeight(92)" class="px-2 py-0.5 border rounded bg-gray-50">Gọn (92px)</button>
+              <button onclick="setHeaderHeight(160)" class="px-2 py-0.5 border rounded bg-blue-50 text-blue-700 font-medium">160px</button>
+            </div>
+          </div>
+          <input id="header-height-range" type="range" min="80" max="200" value="160" oninput="setHeaderHeight(this.value)" class="w-full">
+        </div>
+
+        <div class="flex items-center justify-between p-2 bg-gray-50 rounded border">
+          <div>
+            <div class="font-semibold">Khóa hình nền thanh tiêu đề</div>
+            <div class="text-gray-500 text-[11px]">Chống đổi nhầm mẫu nền hoặc ảnh đã chọn</div>
+          </div>
+          <button id="btn-toggle-bg-lock" onclick="toggleBgLock()" class="px-3 py-1.5 rounded font-semibold bg-gray-200 text-gray-800">
+            <i class="fa-solid fa-lock-open mr-1"></i>Đang mở
+          </button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="font-semibold">Chọn mẫu hình nền hoặc ảnh cá nhân:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button onclick="applyHeaderPreset('lithium')" class="p-2 rounded text-white text-[11px] font-medium text-center" style="background:linear-gradient(135deg,#0b1f41,#153e75,#0e4f5c)">Mạch Pin Xanh</button>
+            <button onclick="applyHeaderPreset('emerald')" class="p-2 rounded text-white text-[11px] font-medium text-center" style="background:linear-gradient(135deg,#064e3b,#047857,#0f766e)">Xanh Ngọc Pin</button>
+            <button onclick="applyHeaderPreset('dark')" class="p-2 rounded text-white text-[11px] font-medium text-center" style="background:linear-gradient(135deg,#111827,#1f2937,#374151)">Tối Tối Giản</button>
+            <button onclick="applyHeaderPreset('wp')" class="p-2 rounded text-white text-[11px] font-medium text-center" style="background:linear-gradient(135deg,#1d2327,#2271b1)">WordPress</button>
+          </div>
+          <label class="block text-center px-3 py-1.5 border border-gray-300 rounded bg-gray-50 cursor-pointer hover:bg-gray-100 font-medium mt-1">
+            <i class="fa-solid fa-upload mr-1"></i>Tải ảnh từ thiết bị làm nền thanh tiêu đề
+            <input type="file" accept="image/*" onchange="handleHeaderBgUpload(event)" class="hidden">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: APK Identity & Overwrite Protection -->
+    <div class="wp-box">
+      <div class="wp-box-header">
+        <span><i class="fa-brands fa-android text-emerald-600 mr-1"></i>Đóng gói APK & Cài đè giữ dữ liệu</span>
+      </div>
+      <div class="p-3 space-y-2.5 text-xs">
+        <div class="flex items-center gap-3 p-2.5 bg-blue-50 border border-blue-200 rounded">
+          <img src="./icon-512.png" alt="App Icon" class="w-12 h-12 rounded-xl border shadow">
+          <div>
+            <div class="font-bold text-sm text-blue-950">Quản lý & thêm sản phẩm</div>
+            <div class="text-blue-800">Package ID: <code class="font-mono font-semibold">vn.io.linhkienpinthapmuoi.wooapp</code></div>
+            <div class="text-[11px] text-blue-700">Dữ liệu tự động bảo toàn khi cài đè phiên bản mới</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="./icon-512.png" download="icon-512.png" class="px-3 py-1.5 bg-emerald-600 text-white rounded font-medium">
+            <i class="fa-solid fa-download mr-1"></i>Tải Icon APK (512×512)
+          </a>
+          <a href="./manifest.json" download="manifest.json" class="px-3 py-1.5 border border-gray-300 rounded bg-white font-medium">
+            <i class="fa-solid fa-file-code mr-1"></i>Tải manifest.json
+          </a>
+          <button onclick="exportBackupJson()" class="px-3 py-1.5 border border-blue-600 text-blue-700 rounded font-medium">
+            <i class="fa-solid fa-floppy-disk mr-1"></i>Sao lưu JSON
+          </button>
+          <label class="px-3 py-1.5 border border-gray-300 rounded bg-gray-50 cursor-pointer font-medium">
+            <i class="fa-solid fa-folder-open mr-1"></i>Khôi phục JSON
+            <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Author Copyright -->
+    <div class="text-center text-xs text-gray-500 py-2">
+      Copyright © Mr. Nghi - Linh Kiện Pin Tháp Mười (0937915712) • linhkienpinthapmuoi.io.vn
+    </div>
+  </section>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity z-50"></div>
+
+  <script>
+    const STORAGE_KEY_PRODUCTS = 'ptm_woo_products_v1';
+    const STORAGE_KEY_CATS = 'ptm_woo_cats_v1';
+    const STORAGE_KEY_CFG = 'ptm_woo_cfg_v1';
+
+    let products = [];
+    let categories = ['Mạch BMS Lithium', 'Cell Pin 18650 / 21700', 'Pin Xe Điện & Lưu Trữ', 'Kẽm Hàn & Phụ Kiện Pin', 'Sạc Pin & Đồng Hồ Đo'];
+    let currentEditingId = null;
+    let currentAttributes = [];
+    let appConfig = {
+      siteUrl: 'https://linhkienpinthapmuoi.io.vn',
+      ck: '',
+      cs: '',
+      apiVersion: 'wc/v3',
+      headerLocked: true,
+      headerHeight: 160,
+      bgLocked: false,
+      headerBgStyle: 'linear-gradient(135deg, #0b1f41 0%, #153e75 52%, #0e4f5c 100%)',
+      headerBgImage: ''
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2600);
+    }
+
+    function migrateLegacyStorageData() {
+      const legacyProductKeys = ['woo_products', 'ptm_products', 'products_data'];
+      legacyProductKeys.forEach(k => {
+        try {
+          const raw = localStorage.getItem(k);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0 && products.length === 0) {
+              products = parsed;
+              localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
+            }
+          }
+        } catch (e) {}
+      });
+    }
+
+    function loadAllData() {
+      try {
+        const p = localStorage.getItem(STORAGE_KEY_PRODUCTS);
+        if (p) products = JSON.parse(p);
+        const c = localStorage.getItem(STORAGE_KEY_CATS);
+        if (c) categories = JSON.parse(c);
+        const cfg = localStorage.getItem(STORAGE_KEY_CFG);
+        if (cfg) appConfig = { ...appConfig, ...JSON.parse(cfg) };
+      } catch (e) {}
+      migrateLegacyStorageData();
+    }
+
+    function saveAllData() {
+      localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
+      localStorage.setItem(STORAGE_KEY_CATS, JSON.stringify(categories));
+      localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(appConfig));
+      updateCounts();
+    }
+
+    function updateCounts() {
+      document.getElementById('hdr-prod-count').textContent = products.length;
+      document.getElementById('list-prod-count').textContent = products.length;
+    }
+
+    function startHeaderClock() {
+      function tick() {
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        document.getElementById('clock-time').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        document.getElementById('clock-date').textContent = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function switchView(viewName) {
+      ['editor', 'products', 'categories', 'settings'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== viewName);
+        document.getElementById('tab-btn-' + v).classList.toggle('active', v === viewName);
+      });
+      if (viewName === 'products') renderProductsList();
+      if (viewName === 'categories') renderCategoriesManage();
+    }
+
+    function switchWooTab(tab) {
+      ['general', 'inventory', 'shipping', 'linked', 'attributes', 'advanced', 'customtabs'].forEach(t => {
+        document.getElementById('wpane-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('wtab-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    function slugify(str) {
+      return str.toLowerCase()
+        .normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'san-pham-moi';
+    }
+
+    function autoGenerateSkuAndSlug() {
+      const name = document.getElementById('prod-name').value.trim();
+      const slug = slugify(name);
+      document.getElementById('prod-slug-preview').textContent = `${appConfig.siteUrl.replace(/\/$/, '')}/san-pham/${slug}/`;
+      const skuEl = document.getElementById('prod-sku');
+      if (!skuEl.dataset.manual && name) {
+        const initials = name.split(/\s+/).slice(0, 3).map(w => w[0]?.toUpperCase() || '').join('');
+        const num = String((name.length * 137) % 9000 + 1000);
+        skuEl.value = `SP-${initials || 'PTM'}-${num}`;
+      }
+    }
+
+    function forceGenerateSku() {
+      const name = document.getElementById('prod-name').value.trim() || 'PIN';
+      const initials = name.split(/\s+/).slice(0, 3).map(w => w[0]?.toUpperCase() || '').join('');
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      const skuEl = document.getElementById('prod-sku');
+      skuEl.value = `SP-${initials}-${rand}`;
+      skuEl.dataset.manual = '1';
+      showToast('Đã tạo mã SKU mới: ' + skuEl.value);
+    }
+
+    function insertSpecTemplate() {
+      const desc = document.getElementById('prod-desc');
+      desc.value += (desc.value ? '
+
+' : '') + 'THÔNG SỐ KỸ THUẬT:
+- Điện áp danh định: 
+- Dòng xả liên tục: 
+- Bảo vệ quá sạc / quá xả: Có
+- Bảo hành: Linh Kiện Pin Tháp Mười (0937915712)';
+    }
+
+    function quickFillTech(type) {
+      const el = document.getElementById('prod-tech-specs');
+      if (type === 'BMS') {
+        el.value = 'Loại mạch: BMS Lithium / LiFePO4
+Dòng xả liên tục: 100A
+Dòng sạc tối đa: 50A
+Cân bằng thụ động: 60mA
+Chống nước & tản nhiệt nhôm: Có';
+      } else {
+        el.value = 'Loại cell: Lithium-ion 3.7V
+Dung lượng thực: 2500mAh - 5000mAh
+Nội trở: < 15mΩ
+Dòng xả cao: 10C';
+      }
+    }
+
+    function addAttributeItem() {
+      const name = document.getElementById('attr-name-input').value.trim();
+      const val = document.getElementById('attr-val-input').value.trim();
+      if (!name || !val) return;
+      currentAttributes.push({ name, value: val });
+      document.getElementById('attr-name-input').value = '';
+      document.getElementById('attr-val-input').value = '';
+      renderAttributes();
+    }
+
+    function renderAttributes() {
+      const box = document.getElementById('attributes-list');
+      box.innerHTML = currentAttributes.map((a, idx) => `
+        <div class="flex items-center justify-between p-1.5 bg-gray-50 border rounded">
+          <span><strong>${a.name}:</strong> ${a.value}</span>
+          <button type="button" onclick="currentAttributes.splice(${idx},1);renderAttributes()" class="text-red-600 px-1.5">Xóa</button>
+        </div>
+      `).join('');
+    }
+
+    function renderEditorCategories(selected = []) {
+      const box = document.getElementById('editor-categories-list');
+      box.innerHTML = categories.map(cat => `
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" class="prod-cat-chk" value="${cat}" ${selected.includes(cat) ? 'checked' : ''}>
+          <span>${cat}</span>
+        </label>
+      `).join('');
+    }
+
+    function quickAddCategory() {
+      const inp = document.getElementById('quick-cat-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!categories.includes(val)) categories.push(val);
+      inp.value = '';
+      saveAllData();
+      renderEditorCategories([val]);
+      showToast('Đã thêm danh mục: ' + val);
+    }
+
+    function updateImagePreview(url) {
+      const box = document.getElementById('prod-image-preview-box');
+      if (url) {
+        box.innerHTML = `<img src="${url}" class="w-full h-full object-contain">`;
+      } else {
+        box.innerHTML = '<span class="text-gray-400">Chưa có ảnh sản phẩm</span>';
+      }
+    }
+
+    function handleProductImageFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('prod-image-url').value = ev.target.result;
+        updateImagePreview(ev.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetForm() {
+      currentEditingId = null;
+      currentAttributes = [];
+      document.getElementById('editing-badge').textContent = 'Thêm sản phẩm mới';
+      document.getElementById('prod-name').value = '';
+      document.getElementById('prod-desc').value = '';
+      document.getElementById('prod-short-desc').value = '';
+      document.getElementById('prod-regular-price').value = '';
+      document.getElementById('prod-sale-price').value = '';
+      document.getElementById('prod-sku').value = '';
+      delete document.getElementById('prod-sku').dataset.manual;
+      document.getElementById('prod-stock-qty').value = '50';
+      document.getElementById('prod-image-url').value = '';
+      updateImagePreview('');
+      renderAttributes();
+      renderEditorCategories([]);
+    }
+
+    async function saveProduct(status) {
+      const name = document.getElementById('prod-name').value.trim();
+      if (!name) {
+        showToast('Vui lòng nhập tên sản phẩm!');
+        return;
+      }
+      const selectedCats = Array.from(document.querySelectorAll('.prod-cat-chk:checked')).map(c => c.value);
+      const item = {
+        id: currentEditingId || Date.now(),
+        name,
+        status,
+        regular_price: document.getElementById('prod-regular-price').value || '0',
+        sale_price: document.getElementById('prod-sale-price').value || '',
+        sku: document.getElementById('prod-sku').value.trim(),
+        stock_quantity: parseInt(document.getElementById('prod-stock-qty').value || '0', 10),
+        stock_status: document.getElementById('prod-stock-status').value,
+        description: document.getElementById('prod-desc').value,
+        short_description: document.getElementById('prod-short-desc').value,
+        tech_specs: document.getElementById('prod-tech-specs').value,
+        categories: selectedCats,
+        attributes: currentAttributes,
+        image: document.getElementById('prod-image-url').value,
+        updatedAt: new Date().toLocaleString('vi-VN')
+      };
+
+      const idx = products.findIndex(p => p.id === item.id);
+      if (idx >= 0) products[idx] = item;
+      else products.unshift(item);
+
+      currentEditingId = item.id;
+      document.getElementById('editing-badge').textContent = 'Đang sửa #' + item.id;
+      document.getElementById('prod-status-label').textContent = status === 'publish' ? 'Đã đăng' : 'Bản nháp';
+      saveAllData();
+
+      if (appConfig.ck && appConfig.cs && status === 'publish') {
+        await pushProductToWoo(item);
+      } else {
+        showToast(status === 'publish' ? 'Đã lưu & đăng sản phẩm!' : 'Đã lưu bản nháp!');
+      }
+    }
+
+    async function pushProductToWoo(item) {
+      try {
+        const base = appConfig.siteUrl.replace(/\/$/, '');
+        const auth = btoa(`${appConfig.ck}:${appConfig.cs}`);
+        const res = await fetch(`${base}/wp-json/${appConfig.apiVersion}/products`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Basic ' + auth
+          },
+          body: JSON.stringify({
+            name: item.name,
+            type: 'simple',
+            regular_price: String(item.regular_price),
+            sale_price: item.sale_price ? String(item.sale_price) : '',
+            sku: item.sku,
+            manage_stock: true,
+            stock_quantity: item.stock_quantity,
+            description: item.description,
+            short_description: item.short_description
+          })
+        });
+        if (res.ok) {
+          document.getElementById('api-sync-badge').textContent = 'Đã đồng bộ Web';
+          document.getElementById('api-sync-badge').className = 'text-emerald-600 font-semibold';
+          showToast('Đã đồng bộ sản phẩm lên WooCommerce!');
+        } else {
+          showToast('Đã lưu trên App (Web báo lỗi HTTP ' + res.status + ')');
+        }
+      } catch (err) {
+        showToast('Đã lưu nội bộ (Kiểm tra mạng/CORS khi đẩy lên Web)');
+      }
+    }
+
+    function previewProduct() {
+      const name = document.getElementById('prod-name').value.trim() || 'Sản phẩm chưa đặt tên';
+      const price = document.getElementById('prod-regular-price').value || '0';
+      const sku = document.getElementById('prod-sku').value || 'Chưa có SKU';
+      alert(`XEM TRƯỚC SẢN PHẨM:
+• Tên: ${name}
+• SKU: ${sku}
+• Giá: ${Number(price).toLocaleString('vi-VN')} ₫`);
+    }
+
+    function renderProductsList() {
+      const q = (document.getElementById('search-prod-input')?.value || '').toLowerCase();
+      const filtered = products.filter(p => p.name.toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q));
+      const box = document.getElementById('products-list-container');
+      if (!filtered.length) {
+        box.innerHTML = '<div class="wp-box p-6 text-center text-gray-500 text-xs">Chưa có sản phẩm nào phù hợp.</div>';
+        return;
+      }
+      box.innerHTML = filtered.map(p => `
+        <div class="wp-box p-2.5 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="${p.image || './icon-192.png'}" class="w-12 h-12 rounded border object-cover shrink-0">
+            <div class="min-w-0">
+              <div class="font-bold text-xs truncate">${p.name}</div>
+              <div class="text-[11px] text-gray-500">SKU: <span class="font-mono">${p.sku || 'N/A'}</span> • Kho: <strong>${p.stock_quantity}</strong></div>
+              <div class="text-xs font-semibold text-blue-700">${Number(p.regular_price || 0).toLocaleString('vi-VN')} ₫
+                <span class="ml-1 px-1.5 py-0.5 text-[10px] rounded ${p.status === 'publish' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'}">${p.status === 'publish' ? 'Đã đăng' : 'Nháp'}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1 shrink-0">
+            <button onclick="editProduct(${p.id})" class="px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded text-[11px] font-medium">Sửa</button>
+            <button onclick="deleteProduct(${p.id})" class="px-2.5 py-1 bg-red-50 text-red-600 border border-red-200 rounded text-[11px]">Xóa</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editProduct(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      currentEditingId = p.id;
+      document.getElementById('editing-badge').textContent = 'Đang sửa #' + p.id;
+      document.getElementById('prod-name').value = p.name;
+      document.getElementById('prod-regular-price').value = p.regular_price;
+      document.getElementById('prod-sale-price').value = p.sale_price || '';
+      document.getElementById('prod-sku').value = p.sku || '';
+      document.getElementById('prod-stock-qty').value = p.stock_quantity ?? 0;
+      document.getElementById('prod-desc').value = p.description || '';
+      document.getElementById('prod-short-desc').value = p.short_description || '';
+      document.getElementById('prod-tech-specs').value = p.tech_specs || '';
+      document.getElementById('prod-image-url').value = p.image || '';
+      updateImagePreview(p.image || '');
+      currentAttributes = p.attributes || [];
+      renderAttributes();
+      renderEditorCategories(p.categories || []);
+      switchView('editor');
+    }
+
+    function deleteProduct(id) {
+      if (!confirm('Xóa sản phẩm này khỏi danh sách?')) return;
+      products = products.filter(p => p.id !== id);
+      saveAllData();
+      renderProductsList();
+      showToast('Đã xóa sản phẩm');
+    }
+
+    function renderCategoriesManage() {
+      const box = document.getElementById('categories-manage-list');
+      box.innerHTML = categories.map((c, idx) => `
+        <div class="p-2.5 flex items-center justify-between text-xs">
+          <span class="font-medium">${c}</span>
+          <button onclick="categories.splice(${idx},1);saveAllData();renderCategoriesManage();renderEditorCategories();" class="text-red-600">Xóa</button>
+        </div>
+      `).join('');
+    }
+
+    function addCategoryFromTab() {
+      const inp = document.getElementById('new-cat-name');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!categories.includes(v)) categories.push(v);
+      inp.value = '';
+      saveAllData();
+      renderCategoriesManage();
+      renderEditorCategories();
+      showToast('Đã thêm danh mục');
+    }
+
+    function saveApiSettings() {
+      appConfig.siteUrl = document.getElementById('cfg-site-url').value.trim();
+      appConfig.ck = document.getElementById('cfg-ck').value.trim();
+      appConfig.cs = document.getElementById('cfg-cs').value.trim();
+      appConfig.apiVersion = document.getElementById('cfg-api-version').value;
+      saveAllData();
+      showToast('Đã lưu cấu hình kết nối WooCommerce!');
+    }
+
+    async function testWooConnection() {
+      saveApiSettings();
+      if (!appConfig.ck || !appConfig.cs) {
+        showToast('Vui lòng nhập Consumer Key và Consumer Secret!');
+        return;
+      }
+      try {
+        const base = appConfig.siteUrl.replace(/\/$/, '');
+        const auth = btoa(`${appConfig.ck}:${appConfig.cs}`);
+        const res = await fetch(`${base}/wp-json/${appConfig.apiVersion}/products?per_page=1`, {
+          headers: { 'Authorization': 'Basic ' + auth }
+        });
+        if (res.ok) showToast('Kết nối WooCommerce API thành công!');
+        else showToast('Lỗi kết nối HTTP ' + res.status);
+      } catch (e) {
+        showToast('Không thể kết nối trực tiếp (Kiểm tra URL hoặc CORS)');
+      }
+    }
+
+    async function syncPullFromWoo() {
+      if (!appConfig.ck || !appConfig.cs) {
+        showToast('Chưa cấu hình API Key trong mục Cài đặt!');
+        return;
+      }
+      try {
+        const base = appConfig.siteUrl.replace(/\/$/, '');
+        const auth = btoa(`${appConfig.ck}:${appConfig.cs}`);
+        const res = await fetch(`${base}/wp-json/${appConfig.apiVersion}/products?per_page=30`, {
+          headers: { 'Authorization': 'Basic ' + auth }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const remote = await res.json();
+        remote.forEach(rp => {
+          const mapped = {
+            id: rp.id,
+            name: rp.name,
+            status: rp.status,
+            regular_price: rp.regular_price || rp.price || '0',
+            sale_price: rp.sale_price || '',
+            sku: rp.sku || '',
+            stock_quantity: rp.stock_quantity ?? 0,
+            description: (rp.description || '').replace(/<[^>]+>/g, ''),
+            short_description: (rp.short_description || '').replace(/<[^>]+>/g, ''),
+            image: rp.images?.[0]?.src || '',
+            categories: (rp.categories || []).map(c => c.name)
+          };
+          const idx = products.findIndex(x => x.id === mapped.id || (mapped.sku && x.sku === mapped.sku));
+          if (idx >= 0) products[idx] = { ...products[idx], ...mapped };
+          else products.push(mapped);
+        });
+        saveAllData();
+        renderProductsList();
+        showToast(`Đã đồng bộ ${remote.length} sản phẩm từ Website!`);
+      } catch (e) {
+        showToast('Lỗi đồng bộ: ' + e.message);
+      }
+    }
+
+    function applyHeaderAppearance() {
+      const hdr = document.getElementById('app-header');
+      hdr.style.setProperty('--header-h', appConfig.headerHeight + 'px');
+      hdr.classList.toggle('unlocked', !appConfig.headerLocked);
+      document.getElementById('header-height-val').textContent = appConfig.headerHeight + 'px';
+      document.getElementById('header-height-range').value = appConfig.headerHeight;
+
+      const lockBtn = document.getElementById('btn-toggle-header-lock');
+      lockBtn.innerHTML = appConfig.headerLocked
+        ? '<i class="fa-solid fa-lock mr-1"></i>Đang khóa'
+        : '<i class="fa-solid fa-lock-open mr-1"></i>Đã mở';
+      lockBtn.className = appConfig.headerLocked
+        ? 'px-3 py-1.5 rounded font-semibold bg-amber-600 text-white'
+        : 'px-3 py-1.5 rounded font-semibold bg-gray-200 text-gray-800';
+
+      const bgLockBtn = document.getElementById('btn-toggle-bg-lock');
+      bgLockBtn.innerHTML = appConfig.bgLocked
+        ? '<i class="fa-solid fa-lock mr-1"></i>Đang khóa'
+        : '<i class="fa-solid fa-lock-open mr-1"></i>Đang mở';
+      bgLockBtn.className = appConfig.bgLocked
+        ? 'px-3 py-1.5 rounded font-semibold bg-amber-600 text-white'
+        : 'px-3 py-1.5 rounded font-semibold bg-gray-200 text-gray-800';
+
+      if (appConfig.headerBgImage) {
+        hdr.style.backgroundImage = `url("${appConfig.headerBgImage}")`;
+        document.getElementById('header-circuit-layer').style.display = 'none';
+      } else {
+        hdr.style.backgroundImage = appConfig.headerBgStyle;
+        document.getElementById('header-circuit-layer').style.display = 'block';
+      }
+    }
+
+    function toggleHeaderLock() {
+      appConfig.headerLocked = !appConfig.headerLocked;
+      saveAllData();
+      applyHeaderAppearance();
+    }
+
+    function setHeaderHeight(val) {
+      appConfig.headerHeight = parseInt(val, 10);
+      saveAllData();
+      applyHeaderAppearance();
+    }
+
+    function toggleBgLock() {
+      appConfig.bgLocked = !appConfig.bgLocked;
+      saveAllData();
+      applyHeaderAppearance();
+    }
+
+    function applyHeaderPreset(preset) {
+      if (appConfig.bgLocked) {
+        showToast('Hình nền đang khóa! Hãy mở khóa trước khi đổi.');
+        return;
+      }
+      const map = {
+        lithium: 'linear-gradient(135deg, #0b1f41 0%, #153e75 52%, #0e4f5c 100%)',
+        emerald: 'linear-gradient(135deg, #064e3b 0%, #047857 50%, #0f766e 100%)',
+        dark: 'linear-gradient(135deg, #111827 0%, #1f2937 50%, #374151 100%)',
+        wp: 'linear-gradient(135deg, #1d2327 0%, #2271b1 100%)'
+      };
+      appConfig.headerBgImage = '';
+      appConfig.headerBgStyle = map[preset] || map.lithium;
+      saveAllData();
+      applyHeaderAppearance();
+      showToast('Đã cập nhật hình nền thanh tiêu đề');
+    }
+
+    function handleHeaderBgUpload(e) {
+      if (appConfig.bgLocked) {
+        showToast('Hình nền đang khóa! Hãy mở khóa trước khi tải ảnh.');
+        return;
+      }
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        appConfig.headerBgImage = ev.target.result;
+        saveAllData();
+        applyHeaderAppearance();
+        showToast('Đã áp dụng ảnh nền cá nhân!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function exportBackupJson() {
+      const data = { products, categories, appConfig, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'backup-pin-thap-muoi.json';
+      a.click();
+    }
+
+    function importBackupJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.products) products = data.products;
+          if (data.categories) categories = data.categories;
+          if (data.appConfig) appConfig = { ...appConfig, ...data.appConfig };
+          saveAllData();
+          applyHeaderAppearance();
+          renderEditorCategories();
+          showToast('Khôi phục dữ liệu thành công!');
+        } catch (err) {
+          showToast('Tệp JSON không hợp lệ!');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAllData();
+      document.getElementById('cfg-site-url').value = appConfig.siteUrl;
+      document.getElementById('cfg-ck').value = appConfig.ck;
+      document.getElementById('cfg-cs').value = appConfig.cs;
+      document.getElementById('cfg-api-version').value = appConfig.apiVersion;
+      applyHeaderAppearance();
+      renderEditorCategories();
+      updateCounts();
+      startHeaderClock();
+    });
+  </script>
+</body>
+</html>

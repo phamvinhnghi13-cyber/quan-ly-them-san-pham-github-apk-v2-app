@@ -1,0 +1,9 @@
+{
+  "appId": "vn.io.linhkienpinthapmuoi.wooapp",
+  "appName": "Quản lý & thêm sản phẩm",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
