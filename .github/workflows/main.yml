@@ -23,11 +23,21 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Capacitor & Generate Android Project + App Icons
+      - name: Prepare www folder & Install Capacitor
         run: |
+          if [ ! -f "./www/index.html" ]; then
+            FOUND_INDEX=$(find . -maxdepth 4 -name "index.html" -not -path "*/node_modules/*" -not -path "*/android/*" | head -n 1)
+            if [ -n "$FOUND_INDEX" ]; then
+              SRC_DIR=$(dirname "$FOUND_INDEX")
+              mkdir -p ./www
+              cp -r "$SRC_DIR"/* ./www/
+            fi
+          fi
           npm install
           npx cap add android
-          npx @capacitor/assets generate --android
+          if [ -f "./assets/icon.png" ]; then
+            npx @capacitor/assets generate --android || true
+          fi
           npx cap sync android
 
       - name: Set App Name in Android strings.xml
