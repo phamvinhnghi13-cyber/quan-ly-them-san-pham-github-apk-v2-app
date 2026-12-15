@@ -1,539 +1,94 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Quản lý & thêm sản phẩm</title>
-  <meta name="application-name" content="Quản lý & thêm sản phẩm">
-  <meta name="apple-mobile-web-app-title" content="Quản lý & thêm sản phẩm">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#102a56">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.png">
-  <link rel="manifest" href="./manifest.json">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <style>
-    :root {
-      --wp-blue: #2271b1;
-      --wp-blue-dark: #135e96;
-      --wp-border: #dcdcde;
-      --wp-bg: #f0f0f1;
-      --header-h: 160px;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      padding-bottom: 72px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-      background: var(--wp-bg);
-      color: #1d2327;
-      font-size: 13px;
-    }
-    #app-header {
-      height: var(--header-h);
-      background-color: #0f2952;
-      background-image:
-        radial-gradient(circle at 15% 25%, rgba(0, 212, 255, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 85% 75%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
-        linear-gradient(135deg, #0b1f41 0%, #153e75 52%, #0e4f5c 100%);
-      background-size: cover;
-      background-position: center;
-      color: #fff;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      transition: height 0.2s ease;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 8px 12px;
-      overflow: hidden;
-    }
-    #app-header.unlocked { position: relative; }
-    .header-glass-btn {
-      background: transparent !important;
-      border: 1px solid rgba(255,255,255,0.45);
-      color: #ffffff;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
-    }
-    .header-shadow-text { text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
-    .wp-box {
-      background: #fff;
-      border: 1px solid var(--wp-border);
-      border-radius: 4px;
-      box-shadow: 0 1px 1px rgba(0,0,0,0.04);
-    }
-    .wp-box-header {
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--wp-border);
-      font-weight: 600;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #fafafa;
-    }
-    .wp-input {
-      width: 100%;
-      border: 1px solid #8c8f94;
-      border-radius: 3px;
-      padding: 6px 8px;
-      font-size: 13px;
-      background: #fff;
-      color: #1d2327;
-    }
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 58px;
-      background: #ffffff;
-      border-top: 1px solid #c3c4c7;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 50;
-      box-shadow: 0 -2px 8px rgba(0,0,0,0.08);
-    }
-    .bottom-nav-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 11px;
-      color: #50575e;
-      background: transparent;
-      border: 0;
-    }
-    .bottom-nav-btn.active {
-      color: #2271b1;
-      font-weight: 700;
-      background: #f0f6fc;
-    }
-  </style>
-</head>
-<body>
+name: Build Signed APK
 
-  <header id="app-header">
-    <div class="relative z-10 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <img src="./icon-512.png" onerror="this.style.display='none'" alt="Pin Tháp Mười" class="w-9 h-9 rounded-lg border border-white/40 shadow object-cover shrink-0">
-        <div class="min-w-0 header-shadow-text">
-          <div class="font-bold text-sm leading-tight truncate">LINH KIỆN PIN THÁP MƯỜI</div>
-          <div class="text-[11px] text-cyan-200 truncate">Quản lý & thêm sản phẩm</div>
-        </div>
-      </div>
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
 
-      <div class="header-glass-btn px-2.5 py-1 rounded text-right shrink-0">
-        <div id="clock-time" class="font-mono font-bold text-xs leading-tight">00:00:00</div>
-        <div id="clock-date" class="text-[10px] text-cyan-100 leading-tight">15/12/2026</div>
-      </div>
-    </div>
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
 
-    <div class="relative z-10 flex items-center justify-between gap-1.5 mt-auto pt-1">
-      <button onclick="switchView('editor'); resetForm();" class="header-glass-btn px-2 py-1 rounded text-[11px] font-medium">
-        <i class="fa-solid fa-plus"></i> Mới (<span id="hdr-prod-count">0</span>)
-      </button>
-      <div class="flex items-center gap-1">
-        <button onclick="saveProduct('draft')" class="header-glass-btn px-2 py-1 rounded text-[10.5px]">Nháp</button>
-        <button onclick="previewProduct()" class="header-glass-btn px-2 py-1 rounded text-[10.5px]">Xem</button>
-        <button onclick="saveProduct('publish')" class="header-glass-btn px-2.5 py-1 rounded text-[10.5px] font-bold border-emerald-300 text-emerald-200">
-          <i class="fa-solid fa-cloud-arrow-up"></i> Đăng
-        </button>
-      </div>
-    </div>
-  </header>
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
 
-  <main id="view-editor" class="max-w-4xl mx-auto p-2.5 space-y-3">
-    <div class="wp-box p-3 space-y-2">
-      <div class="flex items-center justify-between">
-        <label class="font-semibold text-xs text-gray-600 uppercase">Tên sản phẩm</label>
-        <span id="editing-badge" class="text-[11px] px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">Thêm sản phẩm mới</span>
-      </div>
-      <input id="prod-name" type="text" oninput="autoSku()" placeholder="VD: Mạch bảo vệ Pin Lithium 4S 12V 100A..." class="wp-input text-sm font-semibold">
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="block text-[11px] font-medium mb-1">Giá bán (₫)</label>
-          <input id="prod-regular-price" type="number" placeholder="150000" class="wp-input">
-        </div>
-        <div>
-          <label class="block text-[11px] font-medium mb-1">Mã SKU</label>
-          <input id="prod-sku" type="text" placeholder="SP-MBP-100" class="wp-input font-mono">
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="block text-[11px] font-medium mb-1">Tồn kho</label>
-          <input id="prod-stock-qty" type="number" value="50" class="wp-input">
-        </div>
-        <div>
-          <label class="block text-[11px] font-medium mb-1">Trạng thái</label>
-          <select id="prod-status-sel" class="wp-input">
-            <option value="publish">Công khai / Đăng</option>
-            <option value="draft">Bản nháp</option>
-          </select>
-        </div>
-      </div>
-      <div>
-        <label class="block text-[11px] font-medium mb-1">Mô tả chi tiết</label>
-        <textarea id="prod-desc" rows="3" class="wp-input" placeholder="Thông số kỹ thuật, điện áp, dòng xả..."></textarea>
-      </div>
-    </div>
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "21"
 
-    <div class="wp-box">
-      <div class="wp-box-header"><span>Danh mục sản phẩm</span></div>
-      <div class="p-3 space-y-2 text-xs">
-        <div id="editor-categories-list" class="max-h-36 overflow-y-auto space-y-1.5 border p-2 rounded bg-gray-50"></div>
-        <div class="flex gap-1">
-          <input id="quick-cat-input" type="text" placeholder="+ Thêm danh mục mới" class="wp-input text-xs">
-          <button type="button" onclick="quickAddCategory()" class="px-2.5 py-1 border border-blue-600 text-blue-600 rounded font-medium shrink-0">Thêm</button>
-        </div>
-      </div>
-    </div>
+      - name: Prepare www and Capacitor
+        run: |
+          mkdir -p www assets
+          if [ ! -f "www/index.html" ] && [ -f "index.html" ]; then
+            cp index.html www/index.html
+          fi
+          if [ ! -f "www/manifest.json" ] && [ -f "manifest.json" ]; then
+            cp manifest.json www/manifest.json
+          fi
+          if [ ! -f "assets/icon.png" ] && [ -f "www/icon-512.png" ]; then
+            cp www/icon-512.png assets/icon.png
+          fi
+          if [ ! -f "assets/icon.png" ] && [ -f "icon.png" ]; then
+            cp icon.png assets/icon.png
+          fi
+          npm install
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
 
-    <div class="wp-box">
-      <div class="wp-box-header"><span>Ảnh sản phẩm</span></div>
-      <div class="p-3 space-y-2 text-xs">
-        <div id="prod-image-preview-box" class="w-full h-32 border border-dashed border-gray-300 rounded flex items-center justify-center bg-gray-50 overflow-hidden">
-          <span class="text-gray-400">Chưa có ảnh sản phẩm</span>
-        </div>
-        <input id="prod-image-url" type="text" oninput="updateImagePreview(this.value)" placeholder="Dán URL ảnh hoặc chọn từ máy..." class="wp-input">
-        <label class="block text-center px-3 py-1.5 border border-gray-300 rounded bg-gray-50 cursor-pointer font-medium">
-          <i class="fa-solid fa-image mr-1"></i>Chọn ảnh từ điện thoại
-          <input type="file" accept="image/*" onchange="handleProductImageFile(event)" class="hidden">
-        </label>
-      </div>
-    </div>
+      - name: Apply App Icon and App Name
+        run: |
+          if [ -f "assets/icon.png" ]; then
+            for dir in android/app/src/main/res/mipmap-*; do
+              if [ -d "$dir" ]; then
+                cp assets/icon.png "$dir/ic_launcher.png"
+                cp assets/icon.png "$dir/ic_launcher_round.png"
+                cp assets/icon.png "$dir/ic_launcher_foreground.png"
+              fi
+            done
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          fi
+          if [ -f "android/app/src/main/res/values/strings.xml" ]; then
+            sed -i 's|<string name="app_name">.*</string>|<string name="app_name">Quản lý &amp; thêm sản phẩm</string>|g' android/app/src/main/res/values/strings.xml
+            sed -i 's|<string name="title_activity_main">.*</string>|<string name="title_activity_main">Quản lý &amp; thêm sản phẩm</string>|g' android/app/src/main/res/values/strings.xml
+          fi
 
-    <!-- Nút lưu & đăng ở cuối trang soạn -->
-    <div class="wp-box p-3 flex items-center justify-between gap-2">
-      <button type="button" onclick="saveProduct('draft')" class="flex-1 py-2 border border-gray-300 rounded bg-gray-50 font-semibold text-xs">
-        <i class="fa-solid fa-file-pen mr-1"></i>Lưu nháp
-      </button>
-      <button type="button" onclick="saveProduct('publish')" class="flex-1 py-2 bg-[#2271b1] text-white rounded font-semibold text-xs">
-        <i class="fa-solid fa-cloud-arrow-up mr-1"></i>Đăng sản phẩm
-      </button>
-    </div>
-  </main>
+      - name: Build and Sign APK
+        run: |
+          keytool -genkeypair -v \
+            -keystore ptm-release.keystore \
+            -alias ptm_key \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass PinThapMuoi2026 \
+            -keypass PinThapMuoi2026 \
+            -dname "CN=Mr. Nghi, OU=Linh Kien Pin Thap Muoi, O=Pin Thap Muoi, L=Thap Muoi, S=Dong Thap, C=VN"
 
-  <section id="view-products" class="max-w-4xl mx-auto p-2.5 hidden space-y-2">
-    <div class="wp-box p-3 flex items-center justify-between">
-      <div class="font-bold text-sm">Kho sản phẩm (<span id="list-prod-count">0</span>)</div>
-      <button onclick="switchView('editor'); resetForm();" class="px-3 py-1 bg-[#2271b1] text-white rounded text-xs font-semibold">+ Thêm mới</button>
-    </div>
-    <div id="products-list-container" class="space-y-2"></div>
-  </section>
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
 
-  <section id="view-categories" class="max-w-4xl mx-auto p-2.5 hidden space-y-2">
-    <div class="wp-box p-3 space-y-2">
-      <div class="font-bold text-sm">Quản lý danh mục</div>
-      <div class="flex gap-2">
-        <input id="new-cat-name" type="text" placeholder="Tên danh mục mới..." class="wp-input">
-        <button onclick="addCatTab()" class="px-4 py-1.5 bg-[#2271b1] text-white rounded font-medium shrink-0">Thêm</button>
-      </div>
-      <div id="cat-manage-box" class="divide-y border rounded mt-2"></div>
-    </div>
-  </section>
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/zipalign" -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/app-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks ../ptm-release.keystore \
+            --ks-key-alias ptm_key \
+            --ks-pass pass:PinThapMuoi2026 \
+            --key-pass pass:PinThapMuoi2026 \
+            --out app/build/outputs/apk/release/Quan-Ly-Them-San-Pham.apk \
+            app/build/outputs/apk/release/app-aligned.apk
 
-  <section id="view-settings" class="max-w-4xl mx-auto p-2.5 hidden space-y-3">
-    <div class="wp-box p-3 space-y-3 text-xs">
-      <div class="font-bold text-sm">Giao diện & Khóa thanh tiêu đề</div>
-      <div class="flex items-center justify-between p-2 bg-gray-50 rounded border">
-        <span>Khóa cố định thanh tiêu đề</span>
-        <button id="btn-toggle-header-lock" onclick="toggleHeaderLock()" class="px-3 py-1 rounded font-semibold bg-amber-600 text-white">Đang khóa</button>
-      </div>
-      <div>
-        <div class="flex justify-between mb-1">
-          <span>Chiều cao: <strong id="header-height-val">160px</strong></span>
-          <div class="space-x-1">
-            <button onclick="setHeaderHeight(92)" class="px-2 py-0.5 border rounded">Gọn (92px)</button>
-            <button onclick="setHeaderHeight(160)" class="px-2 py-0.5 border rounded bg-blue-50 text-blue-700 font-semibold">160px</button>
-          </div>
-        </div>
-        <input id="header-height-range" type="range" min="80" max="200" value="160" oninput="setHeaderHeight(this.value)" class="w-full">
-      </div>
-      <div class="flex items-center justify-between p-2 bg-gray-50 rounded border">
-        <span>Khóa hình nền thanh tiêu đề</span>
-        <button id="btn-toggle-bg-lock" onclick="toggleBgLock()" class="px-3 py-1 rounded font-semibold bg-gray-200 text-gray-800">Đang mở</button>
-      </div>
-      <label class="block text-center px-3 py-1.5 border rounded bg-gray-50 cursor-pointer font-medium">
-        Chọn ảnh từ thiết bị làm nền thanh tiêu đề
-        <input type="file" accept="image/*" onchange="handleHeaderBgUpload(event)" class="hidden">
-      </label>
-      <div class="pt-2 border-t flex gap-2">
-        <button onclick="exportBackupJson()" class="px-3 py-1.5 border border-blue-600 text-blue-700 rounded font-medium">Sao lưu JSON</button>
-        <label class="px-3 py-1.5 border rounded bg-gray-50 cursor-pointer font-medium">
-          Khôi phục JSON <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
-        </label>
-      </div>
-      <div class="text-center text-gray-500 pt-1">
-        Copyright © Mr. Nghi - Linh Kiện Pin Tháp Mười (0937915712)
-      </div>
-    </div>
-  </section>
-
-  <!-- THANH NÚT ĐIỀU HƯỚNG CỐ ĐỊNH Ở CUỐI APP -->
-  <nav class="bottom-nav">
-    <button id="bnav-editor" onclick="switchView('editor')" class="bottom-nav-btn active">
-      <i class="fa-solid fa-pen-to-square text-base"></i>
-      <span>Soạn SP</span>
-    </button>
-    <button id="bnav-products" onclick="switchView('products')" class="bottom-nav-btn">
-      <i class="fa-solid fa-boxes-stacked text-base"></i>
-      <span>Kho SP</span>
-    </button>
-    <button id="bnav-categories" onclick="switchView('categories')" class="bottom-nav-btn">
-      <i class="fa-solid fa-folder-tree text-base"></i>
-      <span>Danh mục</span>
-    </button>
-    <button id="bnav-settings" onclick="switchView('settings')" class="bottom-nav-btn">
-      <i class="fa-solid fa-gear text-base"></i>
-      <span>Cài đặt</span>
-    </button>
-  </nav>
-
-  <script>
-    const KEY_P = 'ptm_woo_products_v1';
-    const KEY_C = 'ptm_woo_cats_v1';
-    const KEY_CFG = 'ptm_woo_cfg_v1';
-
-    let products = [];
-    let categories = ['Mạch BMS Lithium', 'Cell Pin 18650 / 21700', 'Pin Xe Điện & Lưu Trữ', 'Kẽm Hàn & Phụ Kiện Pin'];
-    let currentEditingId = null;
-    let appConfig = {
-      headerLocked: true,
-      headerHeight: 160,
-      bgLocked: false,
-      headerBgImage: ''
-    };
-
-    function loadData() {
-      try {
-        const p = localStorage.getItem(KEY_P);
-        if (p) products = JSON.parse(p);
-        const c = localStorage.getItem(KEY_C);
-        if (c) categories = JSON.parse(c);
-        const cfg = localStorage.getItem(KEY_CFG);
-        if (cfg) appConfig = Object.assign(appConfig, JSON.parse(cfg));
-      } catch (e) {}
-    }
-
-    function saveData() {
-      localStorage.setItem(KEY_P, JSON.stringify(products));
-      localStorage.setItem(KEY_C, JSON.stringify(categories));
-      localStorage.setItem(KEY_CFG, JSON.stringify(appConfig));
-      document.getElementById('hdr-prod-count').textContent = products.length;
-      document.getElementById('list-prod-count').textContent = products.length;
-    }
-
-    function startHeaderClock() {
-      function tick() {
-        const now = new Date();
-        const pad = n => String(n).padStart(2, '0');
-        document.getElementById('clock-time').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-        document.getElementById('clock-date').textContent = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
-      }
-      tick();
-      setInterval(tick, 1000);
-    }
-
-    function switchView(name) {
-      ['editor', 'products', 'categories', 'settings'].forEach(v => {
-        document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
-        document.getElementById('bnav-' + v).classList.toggle('active', v === name);
-      });
-      if (name === 'products') renderProductsList();
-      if (name === 'categories') renderCatManage();
-    }
-
-    function autoSku() {
-      const name = document.getElementById('prod-name').value.trim();
-      const sku = document.getElementById('prod-sku');
-      if (!sku.dataset.manual && name) {
-        const prefix = name.split(/\s+/).slice(0, 3).map(w => w[0]?.toUpperCase() || '').join('') || 'PTM';
-        sku.value = `SP-${prefix}-${1000 + (name.length * 73) % 8999}`;
-      }
-    }
-
-    function renderEditorCategories(selected = []) {
-      const box = document.getElementById('editor-categories-list');
-      box.innerHTML = categories.map(cat => `
-        <label class="flex items-center gap-1.5 cursor-pointer">
-          <input type="checkbox" class="prod-cat-chk" value="${cat}" ${selected.includes(cat) ? 'checked' : ''}>
-          <span>${cat}</span>
-        </label>
-      `).join('');
-    }
-
-    function quickAddCategory() {
-      const inp = document.getElementById('quick-cat-input');
-      const val = inp.value.trim();
-      if (!val) return;
-      if (!categories.includes(val)) categories.push(val);
-      inp.value = '';
-      saveData();
-      renderEditorCategories([val]);
-    }
-
-    function addCatTab() {
-      const inp = document.getElementById('new-cat-name');
-      const val = inp.value.trim();
-      if (!val) return;
-      if (!categories.includes(val)) categories.push(val);
-      inp.value = '';
-      saveData();
-      renderCatManage();
-      renderEditorCategories();
-    }
-
-    function renderCatManage() {
-      const box = document.getElementById('cat-manage-box');
-      box.innerHTML = categories.map((c, idx) => `
-        <div class="p-2 flex items-center justify-between text-xs">
-          <span>${c}</span>
-          <button onclick="categories.splice(${idx},1);saveData();renderCatManage();renderEditorCategories();" class="text-red-600">Xóa</button>
-        </div>
-      `).join('');
-    }
-
-    function updateImagePreview(url) {
-      const box = document.getElementById('prod-image-preview-box');
-      box.innerHTML = url ? `<img src="${url}" class="w-full h-full object-contain">` : '<span class="text-gray-400">Chưa có ảnh sản phẩm</span>';
-    }
-
-    function handleProductImageFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        document.getElementById('prod-image-url').value = ev.target.result;
-        updateImagePreview(ev.target.result);
-      };
-      r.readAsDataURL(file);
-    }
-
-    function resetForm() {
-      currentEditingId = null;
-      document.getElementById('editing-badge').textContent = 'Thêm sản phẩm mới';
-      document.getElementById('prod-name').value = '';
-      document.getElementById('prod-regular-price').value = '';
-      document.getElementById('prod-sku').value = '';
-      delete document.getElementById('prod-sku').dataset.manual;
-      document.getElementById('prod-stock-qty').value = '50';
-      document.getElementById('prod-desc').value = '';
-      document.getElementById('prod-image-url').value = '';
-      updateImagePreview('');
-      renderEditorCategories([]);
-    }
-
-    function saveProduct(status) {
-      const name = document.getElementById('prod-name').value.trim();
-      if (!name) return alert('Vui lòng nhập tên sản phẩm!');
-      const cats = Array.from(document.querySelectorAll('.prod-cat-chk:checked')).map(x => x.value);
-      const item = {
-        id: currentEditingId || Date.now(),
-        name,
-        status,
-        regular_price: document.getElementById('prod-regular-price').value || '0',
-        sku: document.getElementById('prod-sku').value.trim(),
-        stock_quantity: parseInt(document.getElementById('prod-stock-qty').value || '0', 10),
-        description: document.getElementById('prod-desc').value,
-        image: document.getElementById('prod-image-url').value,
-        categories: cats
-      };
-      const idx = products.findIndex(p => p.id === item.id);
-      if (idx >= 0) products[idx] = item;
-      else products.unshift(item);
-      currentEditingId = item.id;
-      saveData();
-      alert(status === 'publish' ? 'Đã lưu & đăng sản phẩm!' : 'Đã lưu bản nháp!');
-    }
-
-    function previewProduct() {
-      alert('Tên: ' + (document.getElementById('prod-name').value || 'Chưa đặt tên') + '\nGiá: ' + (document.getElementById('prod-regular-price').value || 0) + ' ₫');
-    }
-
-    function renderProductsList() {
-      const box = document.getElementById('products-list-container');
-      box.innerHTML = products.length ? products.map((p, idx) => `
-        <div class="wp-box p-2.5 flex items-center justify-between gap-2 text-xs">
-          <div class="min-w-0">
-            <div class="font-bold truncate">${p.name}</div>
-            <div class="text-gray-500">SKU: ${p.sku || 'N/A'} • Kho: ${p.stock_quantity} • ${Number(p.regular_price).toLocaleString('vi-VN')} ₫</div>
-          </div>
-          <div class="flex gap-1 shrink-0">
-            <button onclick="editProd(${idx})" class="px-2 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded">Sửa</button>
-            <button onclick="products.splice(${idx},1);saveData();renderProductsList();" class="px-2 py-1 bg-red-50 text-red-600 border border-red-200 rounded">Xóa</button>
-          </div>
-        </div>
-      `).join('') : '<div class="wp-box p-4 text-center text-xs text-gray-500">Chưa có sản phẩm nào.</div>';
-    }
-
-    function editProd(idx) {
-      const p = products[idx];
-      if (!p) return;
-      currentEditingId = p.id;
-      document.getElementById('editing-badge').textContent = 'Đang sửa #' + p.id;
-      document.getElementById('prod-name').value = p.name;
-      document.getElementById('prod-regular-price').value = p.regular_price;
-      document.getElementById('prod-sku').value = p.sku || '';
-      document.getElementById('prod-stock-qty').value = p.stock_quantity ?? 0;
-      document.getElementById('prod-desc').value = p.description || '';
-      document.getElementById('prod-image-url').value = p.image || '';
-      updateImagePreview(p.image || '');
-      renderEditorCategories(p.categories || []);
-      switchView('editor');
-    }
-
-    function applyHeaderAppearance() {
-      const hdr = document.getElementById('app-header');
-      hdr.style.setProperty('--header-h', appConfig.headerHeight + 'px');
-      hdr.classList.toggle('unlocked', !appConfig.headerLocked);
-      document.getElementById('header-height-val').textContent = appConfig.headerHeight + 'px';
-      document.getElementById('header-height-range').value = appConfig.headerHeight;
-      document.getElementById('btn-toggle-header-lock').textContent = appConfig.headerLocked ? 'Đang khóa' : 'Đã mở';
-      document.getElementById('btn-toggle-bg-lock').textContent = appConfig.bgLocked ? 'Đang khóa' : 'Đang mở';
-      if (appConfig.headerBgImage) {
-        hdr.style.backgroundImage = `url("${appConfig.headerBgImage}")`;
-      }
-    }
-
-    function toggleHeaderLock() { appConfig.headerLocked = !appConfig.headerLocked; saveData(); applyHeaderAppearance(); }
-    function setHeaderHeight(v) { appConfig.headerHeight = parseInt(v, 10); saveData(); applyHeaderAppearance(); }
-    function toggleBgLock() { appConfig.bgLocked = !appConfig.bgLocked; saveData(); applyHeaderAppearance(); }
-    function handleHeaderBgUpload(e) {
-      if (appConfig.bgLocked) return alert('Hình nền đang khóa!');
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = ev => { appConfig.headerBgImage = ev.target.result; saveData(); applyHeaderAppearance(); }; r.readAsDataURL(f);
-    }
-
-    function exportBackupJson() {
-      const b = new Blob([JSON.stringify({ products, categories, appConfig }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'backup-pin-thap-muoi.json'; a.click();
-    }
-
-    function importBackupJson(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = ev => {
-        const d = JSON.parse(ev.target.result);
-        if (d.products) products = d.products;
-        if (d.categories) categories = d.categories;
-        if (d.appConfig) appConfig = Object.assign(appConfig, d.appConfig);
-        saveData(); applyHeaderAppearance(); renderEditorCategories(); alert('Khôi phục xong!');
-      }; r.readAsText(f);
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      loadData();
-      saveData();
-      applyHeaderAppearance();
-      renderEditorCategories();
-      startHeaderClock();
-    });
-  </script>
-</body>
-</html>
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Quan-Ly-Them-San-Pham-Signed-APK
+          path: android/app/build/outputs/apk/release/Quan-Ly-Them-San-Pham.apk
