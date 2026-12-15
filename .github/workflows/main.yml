@@ -26,13 +26,30 @@ jobs:
       - name: Prepare www folder & Install Capacitor
         run: |
           mkdir -p ./www
+
           if [ ! -f "./www/index.html" ]; then
-            FOUND_INDEX=$(find . -maxdepth 4 -path "./www" -prune -o -path "./android" -prune -o -path "./node_modules" -prune -o -name "index.html" -print | head -n 1)
+            FOUND_INDEX=$(find . -maxdepth 4 -not -path "./www/*" -not -path "./www" -not -path "./android/*" -not -path "./android" -not -path "./node_modules/*" -not -path "./node_modules" -not -path "./.git/*" -name "index.html" | head -n 1)
             if [ -n "$FOUND_INDEX" ]; then
-              SRC_DIR=$(dirname "$FOUND_INDEX")
-              cp -r "$SRC_DIR"/. ./www/
+              cp "$FOUND_INDEX" ./www/index.html
             fi
           fi
+
+          if [ ! -f "./www/manifest.json" ]; then
+            FOUND_MANIFEST=$(find . -maxdepth 4 -not -path "./www/*" -not -path "./www" -not -path "./android/*" -not -path "./node_modules/*" -name "manifest.json" | head -n 1)
+            if [ -n "$FOUND_MANIFEST" ]; then
+              cp "$FOUND_MANIFEST" ./www/manifest.json
+            fi
+          fi
+
+          for ico in icon-512.png icon-192.png; do
+            if [ ! -f "./www/$ico" ]; then
+              FOUND_ICO=$(find . -maxdepth 4 -not -path "./www/*" -not -path "./www" -not -path "./android/*" -not -path "./node_modules/*" -name "$ico" | head -n 1)
+              if [ -n "$FOUND_ICO" ]; then
+                cp "$FOUND_ICO" "./www/$ico"
+              fi
+            fi
+          done
+
           node -e '
             const fs = require("fs");
             if (!fs.existsSync("./www/index.html")) {
@@ -43,6 +60,7 @@ jobs:
               fs.writeFileSync("./www/manifest.json", JSON.stringify({ id: "vn.io.linhkienpinthapmuoi.wooapp", name: "Quản lý & thêm sản phẩm", short_name: "Quản lý & thêm sản phẩm", start_url: "./index.html", display: "standalone" }, null, 2));
             }
           '
+
           npm install
           if [ ! -d "./android" ]; then
             npx cap add android
